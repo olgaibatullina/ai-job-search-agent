@@ -113,7 +113,7 @@ def prepare_ragas_llm_scorer(
     # Ollama exposes an OpenAI-compatible API.
     # Create an async OpenAI client to communicate with the Ollama model server.
     # wrap_openai() enables LangSmith tracing for LLM calls, using settings from environment variables:
-    # LANGSMITH_TRACING=tru/false in .env.
+    # LANGSMITH_TRACING=true/false in .env.
     client = wrap_openai(
         AsyncOpenAI(
             api_key="ollama",
@@ -314,7 +314,7 @@ def save_retrieval_result(row: dict):
     """Create or update a retrieval evaluation result by query_id and k."""
     
     # Build the output path for the current date.
-    csv_path = paths.E3_RESULTS / f"deterministic_retrieval_processed_jobs_dataset_v2_hybrid_{datetime.now():%Y-%m-%d}.csv"
+    csv_path = paths.E3_RESULTS / f"ragas_retrieval_baseline_{datetime.now():%Y-%m-%d}.csv"
     csv_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Define the CSV columns and their order.
@@ -322,6 +322,10 @@ def save_retrieval_result(row: dict):
         "query_id",
         "query",
         "k",
+        "NonLLMContextRecall",
+        "NonLLMContextPrecisionWithReference",
+        "ContextPrecision",
+        "ContextRecall",
         "precision",
         "recall",
         "f1",
@@ -329,6 +333,7 @@ def save_retrieval_result(row: dict):
         "retrieved_job_ids",
         "relevant_job_ids",
         "latency_s",
+        "trace_id"
     ]
 
     # Load existing results so different metric tests can update

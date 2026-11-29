@@ -5,9 +5,9 @@ from config import paths
 
 
 files = {
-    "Dataset V2 + Hybrid": paths.E3_RESULTS / "deterministic_retrieval_processed_jobs_dataset_v2_hybrid.csv",
-    "Dataset V2": paths.E3_RESULTS / "deterministic_retrieval_processed_jobs_dataset_v2.csv",
-}
+    "Baseline": paths.E3_RESULTS / "ragas_retrieval_baseline.csv",
+    "Final": paths.E3_RESULTS / "ragas_retrieval_final.csv",
+   }
 
 series = {}
 
@@ -17,7 +17,7 @@ for label, path in files.items():
     # Exclude negative queries
     df = df[df["relevant_job_ids"].fillna("[]") != "[]"]
 
-    s = df.set_index(["query_id", "k"])["precision"]
+    s = df.set_index(["query_id", "k"])["ContextRecall"]
 
     print(label)
     print("rows:", len(s))

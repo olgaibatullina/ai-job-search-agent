@@ -829,3 +829,80 @@ H6 is **confirmed**. The original golden dataset contained overly strict relevan
 
 - Evaluate hybrid retrieval with keyword-aware reranking in H7.
 - Re-run Dataset V2 using RoBERTa and BGE embeddings in H8.
+
+## EL-029 — E3: Final Retrieval Configuration — BGE + Hybrid Reranking
+
+### Date
+2026-11-24 17:40
+
+### Context / Findings
+
+Following the Dataset V2 relevance-label revision, retrieval was evaluated using 
+multiple embedding models and keyword-aware hybrid reranking.
+
+BGE, RoBERTa, and MPNet were evaluated under the same Dataset V2 conditions. 
+Hybrid retrieval was then evaluated by retrieving an expanded semantic candidate 
+pool and applying keyword-aware reranking before selecting the final top-K results.
+
+The keyword configuration uses OR logic within keyword groups and requires matches 
+across groups. This allows semantic retrieval to capture overall meaning while 
+keyword reranking promotes candidates containing query-specific technical terms.
+
+### Validation / Results
+
+BGE semantic-only retrieval:
+
+| Metric | Score |
+|---|---:|
+| P@1 | 0.511 |
+| P@5 | 0.578 |
+| P@10 | 0.551 |
+| R@1 | 0.042 |
+| R@5 | 0.267 |
+| R@10 | 0.477 |
+
+BGE + hybrid reranking:
+
+| Metric | Score |
+|---|---:|
+| P@1 | **1.000** |
+| P@5 | **0.844** |
+| P@10 | **0.673** |
+| R@1 | **0.119** |
+| R@5 | **0.441** |
+| R@10 | **0.610** |
+
+Hybrid reranking improved all six metrics:
+
+- P@1: **+0.489**
+- P@5: **+0.267**
+- P@10: **+0.122**
+- R@1: **+0.077**
+- R@5: **+0.175**
+- R@10: **+0.133**
+
+BGE + hybrid also outperformed the tested RoBERTa + hybrid and MPNet + hybrid 
+configurations overall.
+
+### Impact
+
+The results demonstrate a strong improvement from combining semantic retrieval 
+with keyword-aware reranking. The hybrid approach addresses a limitation of 
+pure semantic search: semantically similar jobs can be retrieved even when they 
+lack specific technical requirements stated in the query.
+
+The final configuration provides the strongest deterministic retrieval results 
+observed in E3.
+
+### Decision
+
+**E3 retrieval configuration finalized: BGE + hybrid keyword-aware reranking.**
+
+No further embedding-model optimization will be performed for E3.
+
+### Next Steps
+
+- Run Context Precision and Context Recall on the final BGE + hybrid configuration.
+- Compare context-level evaluation with the original baseline and deterministic Precision/Recall.
+- Close E3 after context-level evaluation.
+- Use the final retrieval configuration for E4 generation evaluation.

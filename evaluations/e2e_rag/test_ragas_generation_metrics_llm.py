@@ -7,8 +7,6 @@ from itertools import chain
 
 from langsmith import trace
 
-from ragas.metrics import NonLLMContextPrecisionWithReference, NonLLMContextRecall
-from ragas.metrics.collections import ContextPrecision, ContextRecall
 from ragas.metrics.collections import AnswerAccuracy, AnswerRelevancy, Faithfulness, ResponseGroundedness
 
 from config import paths
@@ -44,8 +42,6 @@ all_cases = list(
     )
 )
 
-retrieval_metrics_non_llm = [NonLLMContextPrecisionWithReference, NonLLMContextRecall]
-retrieval_metrics_llm = [ContextPrecision, ContextRecall]
 generation_metrics_llm = [ResponseGroundedness]
 
 
@@ -53,7 +49,7 @@ generation_metrics_llm = [ResponseGroundedness]
 @pytest.mark.integration
 @pytest.mark.parametrize("case", all_cases)
 @pytest.mark.parametrize("metric", generation_metrics_llm)
-async def test_ragas_metric_eval(job_index, case, metric):
+async def test_ragas_generation_metric_llm(job_index, case, metric):
     """Evaluate RAG generation faithfulness using RAGAS LLM-as-a-Judge."""
     k = 1
 
@@ -116,7 +112,7 @@ async def test_ragas_metric_eval(job_index, case, metric):
         kwargs["retrieved_contexts"] = retrieved_contexts
 
     try:
-        # Group all LLM calls for one Faithfulness evaluation under a parent trace.
+        # Group all LLM calls for one evaluation under a parent trace.
         with trace(
             name=f"{metric_name} Evaluation",
             run_type="chain",
@@ -129,7 +125,7 @@ async def test_ragas_metric_eval(job_index, case, metric):
             # Store the trace ID to link CSV results with LangSmith.
             trace_id = str(parent_run.id)
 
-            # Calculate Faithfulness using the configured LLM judge.
+            # Calculate metric score using the configured LLM judge.
             result = await helper.calculate_generation_metric_llm(**kwargs)
         score = result.value
 

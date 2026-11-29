@@ -471,3 +471,62 @@ This dynamic behavior can be evaluated separately as a preprocessing stability/q
 5. Later integrate compacting into the dynamic search pipeline and evaluate its stability separately.
 
 **Status:** Decision accepted. V1 preprocessing is planned as a separate artifact and is not yet integrated into the evaluation `conftest`.
+
+## D-014 — Select Final Retrieval Configuration for E3
+
+**Date:** 2026-11-24  
+**Status:** Accepted
+
+### Context
+
+E3 evaluated retrieval quality after revising the relevance labels in Dataset V2. 
+The evaluation compared embedding models and semantic retrieval with and without 
+keyword-aware hybrid reranking.
+
+### Decision
+
+Use **BGE embeddings with keyword-aware hybrid reranking** as the final retrieval 
+configuration for the remaining E3 evaluation and subsequent RAG evaluation 
+experiments.
+
+The final retrieval pipeline is:
+
+1. BGE semantic embeddings
+2. FAISS semantic retrieval
+3. Expanded candidate pool
+4. Keyword-aware reranking
+5. Final top-K unique jobs
+
+RoBERTa and MPNet remain as comparison results but will not be used for upcoming 
+evaluation experiments.
+
+### Evidence
+
+BGE + hybrid reranking achieved the strongest overall retrieval results:
+
+| Metric | BGE | BGE + Hybrid | Change |
+|---|---:|---:|---:|
+| P@1 | 0.511 | **1.000** | +0.489 |
+| P@5 | 0.578 | **0.844** | +0.267 |
+| P@10 | 0.551 | **0.673** | +0.122 |
+| R@1 | 0.042 | **0.119** | +0.077 |
+| R@5 | 0.267 | **0.441** | +0.175 |
+| R@10 | 0.477 | **0.610** | +0.133 |
+
+Hybrid reranking improved all six retrieval metrics compared with BGE semantic-only 
+retrieval.
+
+### Why
+
+BGE provided the strongest overall embedding performance, while keyword-aware 
+reranking substantially improved retrieval for queries containing specific 
+technical requirements.
+
+The combination provides a stronger retrieval configuration than either semantic 
+retrieval or the alternative embedding models tested.
+
+### Next Steps
+
+- Evaluate Context Precision and Context Recall using the final BGE + hybrid configuration.
+- Compare context-level metrics with the original retrieval baseline and deterministic retrieval metrics.
+- Use the final configuration for subsequent generation and RAG evaluation.
