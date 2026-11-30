@@ -16,9 +16,9 @@ from src.jobs import loader
 from src.rag import retriever
 
 
-retrieval_cases = helper.load_yaml(paths.RETRIEVAL_EVAL_V1)["queries"]
+retrieval_cases = helper.load_yaml(paths.RETRIEVAL_EVAL_V2)["queries"]
 retrieval_negative_cases = helper.load_yaml(paths.RETRIEVAL_NEGATIVE_EVAL)["queries"]
-retrieval_typo_cases = helper.load_yaml(paths.RETRIEVAL_TYPO_EVAL_V1)["queries"]
+retrieval_typo_cases = helper.load_yaml(paths.RETRIEVAL_TYPO_EVAL_V2)["queries"]
 
 failed_cases = ["q002", "q017", "q008", "q014", "typo001", "typo002", "typo013"]
 
@@ -40,11 +40,11 @@ all_cases = list(
 
 retrieval_metrics_llm = [ContextPrecision, ContextRecall]
 
-# LLM evaluation is parameterized across 75 evaluation cases × 2 metrics
-# (ContextPrecision, ContextRecall), resulting in 150 evaluations.
+# LLM evaluation is parameterized across 45 evaluation cases × 2 metrics x 3 k,
+# resulting in 270 evaluations.
 # A full run takes approximately 4 hours locally.
-# To run a single dataset/slice independently, comment out other
-# parametrized datasets in eval_cases.
+# To run a single dataset/slice independently, modify parametrized
+# datasets and metrics.
 @pytest.mark.asyncio
 @pytest.mark.integration
 @pytest.mark.parametrize("k", [1, 5, 10])
@@ -70,17 +70,11 @@ async def test_ragas_retrieval_metric_llm(job_index, case, metric, k):
 
     start_time = time.perf_counter()
     
-    # results = retriever.retrieve_relevant_jobs_hybrid(
-    #     job_index,
-    #     case["query"],
-    #     k,
-    #     keywords,
-    # )
-
-    results = retriever.retrieve_relevant_jobs(
+    results = retriever.retrieve_relevant_jobs_hybrid(
         job_index,
         case["query"],
         k,
+        keywords,
     )
 
     latency = time.perf_counter() - start_time

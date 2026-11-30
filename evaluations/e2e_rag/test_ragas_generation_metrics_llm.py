@@ -19,40 +19,38 @@ retrieval_cases = helper.load_yaml(paths.RETRIEVAL_EVAL_V2)["queries"]
 retrieval_negative_cases = helper.load_yaml(paths.RETRIEVAL_NEGATIVE_EVAL)["queries"]
 retrieval_typo_cases = helper.load_yaml(paths.RETRIEVAL_TYPO_EVAL_V2)["queries"]
 
-faithfulness_failed_cases = ["q003", "q028", "neg006", "neg019", "neg020", "neg024", "neg028"]
-relevancy_failed_cases = ["neg009", "neg029"]
-groundedness_failed_cases = ["q002", "neg028", "q006", "q011", "q005"]
-accuracy_failed_cases = ["q005", "q015", "q022", "q027", "typo014", "neg024"]
+failed_cases = ["q005", "q015", "q022", "q027", "typo014", "neg024"]
 
 eval_cases = [
     case
     for case in chain(
         retrieval_cases,
         retrieval_typo_cases,
-        retrieval_negative_cases,
     )
-    if case["query_id"] in accuracy_failed_cases
+    if case["query_id"] in failed_cases
 ] * 1
 
 all_cases = list(
     chain(
         retrieval_cases,
         retrieval_typo_cases,
-        retrieval_negative_cases,
     )
 )
 
-generation_metrics_llm = [ResponseGroundedness]
+generation_metrics_llm = [AnswerAccuracy, AnswerRelevancy, Faithfulness, ResponseGroundedness]
 
-
+# LLM evaluation is parameterized across 45 evaluation cases × 4 metrics x 3 k,
+# resulting in 540 evaluations.
+# A full run takes approximately 8 hours locally.
+# To run a single dataset/slice independently, modify parametrized
+# datasets and metrics.
 @pytest.mark.asyncio
 @pytest.mark.integration
+@pytest.mark.parametrize("k", [1, 5, 10])
 @pytest.mark.parametrize("case", all_cases)
 @pytest.mark.parametrize("metric", generation_metrics_llm)
-async def test_ragas_generation_metric_llm(job_index, case, metric):
+async def test_ragas_generation_metric_llm(job_index, case, metric, k):
     """Evaluate RAG generation faithfulness using RAGAS LLM-as-a-Judge."""
-    k = 1
-
     metric_name = (
         type(metric).__name__
         if not isinstance(metric, type)

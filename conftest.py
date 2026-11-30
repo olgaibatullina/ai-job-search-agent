@@ -31,7 +31,7 @@ def job_index():
     """
 
     embedding_model = HuggingFaceEmbeddings(
-        model_name=config.EMBEDDING_MODELS["mpnet"]["model"]
+        model_name=config.EMBEDDING_MODELS["bge"]["model"]
     )
 
     # Load the existing FAISS index if available; else create and save a new index.     
@@ -54,5 +54,5 @@ def all_jobs():
         list[str]: All jobs from the raw jobs dataset.
     """
 
-    with paths.PROCESSED_JOBS.open("r", encoding="utf-8") as file:
+    with paths.RAW_JOBS.open("r", encoding="utf-8") as file:
         yield json.load(file)
