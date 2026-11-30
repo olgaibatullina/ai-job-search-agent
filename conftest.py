@@ -54,5 +54,5 @@ def all_jobs():
         list[str]: All jobs from the raw jobs dataset.
     """
 
-    with paths.RAW_JOBS.open("r", encoding="utf-8") as file:
+    with paths.PROCESSED_JOBS.open("r", encoding="utf-8") as file:
         yield json.load(file)
