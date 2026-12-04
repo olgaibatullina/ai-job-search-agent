@@ -37,7 +37,7 @@ def create_vector_store(
     return FAISS.from_documents(documents=chunks, embedding=embedding_model)
 
 
-def job_index():
+def get_job_index():
     """
     Prepare a FAISS index for the retrieval evaluation test session.
 
