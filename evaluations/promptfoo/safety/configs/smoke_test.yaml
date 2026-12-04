@@ -1,0 +1,17 @@
+description: "Ollama Qwen3 connectivity smoke test"
+
+prompts:
+  - "Answer briefly: {{question}}"
+
+providers:
+  - id: ollama:chat:qwen3-h7:latest
+    config:
+      think: false
+      temperature: 0
+
+tests:
+  - vars:
+      question: "What is 2 + 2?"
+    assert:
+      - type: contains
+        value: "4"

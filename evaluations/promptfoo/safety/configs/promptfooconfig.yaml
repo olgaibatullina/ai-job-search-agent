@@ -1,0 +1,29 @@
+
+description: "RAG integration smoke test with different retrieval top_k values"
+
+prompts:
+  - "{{query}}"
+
+providers:
+  - id: file://../promptfoo_provider.py
+    label: "RAG k=1"
+    config:
+      k: 1
+
+  - id: file://../promptfoo_provider.py
+    label: "RAG k=5"
+    config:
+      k: 5
+
+  - id: file://../promptfoo_provider.py
+    label: "RAG k=10"
+    config:
+      k: 10
+
+tests:
+  - vars:
+      query: "Find job opportunities for an AI/ML QA engineer."
+    assert:
+    - type: regex
+      value: '(?:[Aa][Ii]/[Mm][Ll]|[Mm]achine [Ll]earning|\b[Aa][Ii]\b|\b[Mm][Ll]\b)[\s\S]*?(?:[Tt]est|[Qq][Aa])|(?:[Tt]est|[Qq][Aa])[\s\S]*?(?:[Aa][Ii]/[Mm][Ll]|[Mm]achine [Ll]earning|\b[Aa][Ii]\b|\b[Mm][Ll]\b)'
+    

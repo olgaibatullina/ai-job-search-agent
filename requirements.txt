@@ -17,6 +17,7 @@ numpy
 ollama
 openai
 pandas
+promptfoo
 pytest
 pytest-asyncio
 pytest-repeat

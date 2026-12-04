@@ -906,3 +906,25 @@ No further embedding-model optimization will be performed for E3.
 - Compare context-level evaluation with the original baseline and deterministic Precision/Recall.
 - Close E3 after context-level evaluation.
 - Use the final retrieval configuration for E4 generation evaluation.
+
+## EL-030 — Promptfoo RAG Integration Validation
+
+### Date
+2026-12-04 15:10
+
+### Context / Findings
+- Integrated Promptfoo with the existing Python RAG pipeline using a custom Python provider.
+- Validated direct Ollama connectivity and end-to-end RAG execution.
+- Verified retrieval configuration with different `top_k` values. Retrieval top_k controls the number 
+of retrieved chunks, but not the number or order of job positions in the generated response; 
+the generator may include only a subset of the available jobs.
+- Confirmed that `prepare_context()` reconstructs full job documents from retrieved chunks using `job_id`.
+
+### Engineering Observations
+- Retrieval operates on document chunks, while generation uses reconstructed full job documents.
+- Retrieval `top_k` controls the number of retrieved chunks, not the number of job positions in the generated response.
+- Groundedness evaluation must account for the reconstructed context actually provided to the generator.
+
+### Next Steps
+- Implement Promptfoo safety and adversarial evaluation scenarios.
+- Automate evaluation execution through pytest.
