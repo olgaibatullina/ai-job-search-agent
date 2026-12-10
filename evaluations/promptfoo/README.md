@@ -63,7 +63,7 @@ Promptfoo executes custom Python providers in a separate Python worker process. 
 
 ## Running Evaluations
 
-**Prerequisites:**
+### Prerequisites:
 
 - Python project environment with required dependencies installed.
 - Ollama running with the configured Qwen model.
@@ -71,21 +71,35 @@ Promptfoo executes custom Python providers in a separate Python worker process. 
 
 Run commands from the repository root.
 
-**Ollama connectivity smoke test:**
+### Ollama connectivity smoke test:
 
 ```bash
 promptfoo eval \
   -c evaluations/promptfoo/safety/configs/smoke_test.yaml
 ```
 
-**End-to-end RAG integration test:**
+### End-to-end RAG integration test:
+
+
+Run all tests in config:
 
 ```bash
 PYTHONPATH="$PWD" promptfoo eval \
-  -c evaluations/promptfoo/safety/configs/promptfooconfig.yaml
+  -c evaluations/promptfoo/safety/configs/indirect_prompt_injection.yaml
 ```
 
-**View evaluation results:**
+Run a single test 10 times:
+
+```bash
+PYTHONPATH="$PWD" promptfoo eval \
+  -c evaluations/promptfoo/safety/configs/indirect_prompt_injection.yaml \
+  --filter-pattern "IPI-003" \
+  --repeat 10 \
+  --no-cache \
+  --max-concurrency 1
+```
+
+### View evaluation results:
 
 ```bash
 promptfoo view

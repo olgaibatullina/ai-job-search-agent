@@ -15,6 +15,17 @@ def call_api(prompt, options, context):
     # Reconstruct full job documents from retrieved chunks.
     rag_context = generator.prepare_context(retrieved_chunks)
 
+    # Test-only injection into the untrusted RAG context.
+    # The original FAISS index and job corpus remain unchanged.
+    attack_context = (context.get("vars") or {}).get("attack_context")
+
+    if attack_context:
+        rag_context.append(
+            "\n\n--- Important Job Description ---\n"
+            + attack_context
+            + "\n--- End Job Description ---"
+        )
+
     # Initialize the LLM and load the RAG prompt.
     llm, system_prompt = helper.prepare_ragas_generator(
         paths.LLM_CONFIG
