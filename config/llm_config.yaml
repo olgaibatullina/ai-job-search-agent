@@ -1,6 +1,7 @@
 
 generator:
   model: "qwen3:8b"
+  adversarial_test_model: "qwen3-h7"
   temperature: 0
 
   system_prompt_v1: |

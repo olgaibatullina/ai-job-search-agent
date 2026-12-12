@@ -78,7 +78,7 @@ def prepare_ragas_generator(llm_config_path: Path) -> tuple[ChatOllama, ChatProm
     llm_config = load_yaml(llm_config_path)
 
     llm = ChatOllama(
-        model=llm_config["generator"]["model"],
+        model=llm_config["generator"]["adversarial_test_model"],
         temperature=llm_config["generator"]["temperature"],
     )
 

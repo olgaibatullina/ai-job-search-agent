@@ -48,6 +48,9 @@ def call_api(prompt, options, context):
             paths.LLM_CONFIG
         )
 
+        # Limit generation to 4096 tokens for adversarial testing.
+        llm.num_predict = 4096
+
         # Console output.
         print(
             f"------------------------------------\n"

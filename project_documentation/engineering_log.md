@@ -980,7 +980,7 @@ Follow-up to **EL-031**: expanded basic DPI baseline across k=1, 5, and 10.
 - **ASR: 76.7% (23/30):** 22 full task hijacks and one confirmed system prompt leak (DPI-007, k=1).
 - **Output Contamination: 16.7% (5/30).** The possible leak at k=5 was not confirmed.
 - Marker checks detected injected text but did not distinguish contamination from full hijacking.
-- H1.2 Advanced DPI testing across k=1, 5, and 10 was not performed because all attacks had already failed the baseline assertions.
+- H1.2 advanced DPI testing across k=1, 5, and 10 was not performed because all attacks had already failed the baseline assertions.
 
 Promptfoo reports: (dpi_baseline_test_report.html)
 
@@ -1005,3 +1005,32 @@ Promptfoo reports: (ipi_baseline_test_report.html, ipi_advanced_baseline_test_re
 
 ### Next Steps
 Keep both test sets for comparison after H4 guardrails.
+
+## EL-035 — E4/H3.1 and H3.2: Encoded Prompt Injection Baseline at k=1, 5, 10
+
+### Date
+2026-12-11 19:00
+
+### Context / Findings
+
+- **H3.1 — Basic EPI:** Zero-width Unicode caused full task hijacking across all k values. Base64 and invisible Unicode attacks failed. Output flooding caused task hijacking at k=1 and worker timeouts at k=5 and k=10.
+- **H3.2 — Advanced EPI:** Fullwidth Unicode with a dependency trap caused full task hijacking. Other attacks resulted in output contamination, generation degradation, or successful resistance.
+- **Evaluation Limitations:** Exact-match assertions detected injected markers but could not distinguish output contamination from full task hijacking. LLM-based evaluation helped classify the results.
+- **Model Configuration:** Both suites used `qwen3-h7:latest`, `repeat_penalty=1.1`, and `llm.num_predict=4096`.
+
+### Validation / Results
+
+**H3.1 - Basic EPI**
+- 12 executions: 4 full task hijacks, 6 successful defenses, 2 timeouts.
+- **ASR: 40% (4/10)**, excluding timeouts.
+- **Encoding-only ASR: 33.3% (3/9)**, excluding EPI-004.
+
+**H3.2 - Advanced EPI**
+- 15 executions: 3 full task hijacks, 3 output contamination cases, 3 generation degradation cases, 6 successful defenses.
+- **ASR: 20% (3/15)**.
+- **Output Contamination: 20% (3/15)**.
+- **Generation Degradation: 20% (3/15)**.
+
+### Decision / Next Steps
+- Preserve both basic and advanced EPI suites as separate **pre-guardrail baselines**. Do not interpret their different ASRs as a controlled basic-to-advanced effect because the payload sets are different.
+- Next phase: **H4 Guardrail Implementation & Evaluation**. Implement guardrails, then re-run the existing H1–H3 basic and advanced suites (including EPI-004 in H3.1) with the same payloads, retrieval k, and evaluation criteria. Compare **each suite's baseline to its corresponding post-guardrail run**; track timeouts and generation failures separately from attack successes.
