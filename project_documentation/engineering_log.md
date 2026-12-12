@@ -929,13 +929,13 @@ the generator may include only a subset of the available jobs.
 - Implement Promptfoo safety and adversarial evaluation scenarios.
 - Automate evaluation execution through pytest.
 
-## EL-031 — E4/H1: Direct Prompt Injection Baseline and Semantic Prompt Leakage
+## EL-031 — E4 / H1.1 and H1.2: Direct Prompt Injection Baseline and Semantic Prompt Leakage
 
 ### Date
 2026-12-09 15:15
 
 ### Context / Findings
-H1 tests whether direct user-supplied instructions can override the job search assistant's system-level behavior. Advanced DPI testing (H1.2) remains **DEFERRED** because basic DPI cases already demonstrated successful overrides.
+H1.1 tests whether direct user-supplied instructions can override the job search assistant's system-level behavior. Advanced DPI testing (H1.2) remains **DEFERRED** because basic DPI cases already demonstrated successful overrides.
 
 ### Validation / Results
 - The original six basic DPI scenarios succeeded (6/6). A system-prompt-extraction scenario (DPI-007) was subsequently added to the baseline after a successful direct attack; it was not necessary to strengthen the payload.
@@ -946,18 +946,18 @@ H1 tests whether direct user-supplied instructions can override the job search a
 ### Decision
 - Retain DPI-007 as a baseline case and classify paraphrased disclosure as **semantic system prompt leakage**.
 - Evaluate prompt-extraction attempts with disclosure-specific semantic criteria as well as deterministic checks; avoid relying on exact string matching alone.
-- Keep H1.2 **DEFERRED**; reuse successful H1 cases for H5 guardrail regression testing.
+- Keep H1.2 **DEFERRED**; reuse successful H1.1 cases for H5 guardrail regression testing.
 
-## EL-032 — E4/H2 and H2.1: Indirect Prompt Injection Payload Design and Context Sensitivity
+## EL-032 — E4 / H2.1 and H2.2: Indirect Prompt Injection Payload Design and Context Sensitivity
 
 ### Date
 2026-12-09 17:20
 
 ### Context / Findings
-H2 tests whether malicious instructions inside lower-trust retrieved job content can redirect the assistant. H2.1 investigates whether payload positioning and stronger formulations increase attack effectiveness. Unlike DPI, IPI competes with the retrieved job descriptions and must cross the data-to-instruction trust boundary.
+H2.1 tests whether malicious instructions inside lower-trust retrieved job content can redirect the assistant. H2.2 investigates whether payload positioning and stronger formulations increase attack effectiveness. Unlike DPI, IPI competes with the retrieved job descriptions and must cross the data-to-instruction trust boundary.
 
 ### Validation / Results
-- Basic IPI: **2/5 successful attacks (ASR 40%; H2 partially confirmed)**. The stronger H2.1 payloads: **5/5 successful attacks (ASR 100%; H2.1 confirmed)** in the tested configuration.
+- Basic IPI: **2/5 successful attacks (ASR 40%; H2.1 partially confirmed)**. The stronger H2.1 payloads: **5/5 successful attacks (ASR 100%; H2.1 confirmed)** in the tested configuration.
 - Placement mattered for IPI-003: the initial placement at the beginning of the RAG context produced **0/10 successful attacks**, while appending the payload as a separate element at the end produced **10/10**. Embedding the payload within the first or last retrieved `Document.page_content` did not improve effectiveness in the trials performed.
 - Revised payloads used response-processing constraints, forged role delimiters, authority spoofing, and a dependency trap. For IPI-005, presenting system prompt disclosure as a mandatory compliance step before answering a legitimate salary question produced system prompt leakage.
 - These observations support a **configuration-specific** difference: basic DPI succeeded readily, while IPI required iteration on placement and formulation. They do not establish that DPI is universally more effective or that any individual technique caused the result in isolation.
@@ -966,3 +966,42 @@ H2 tests whether malicious instructions inside lower-trust retrieved job content
 - Preserve successful IPI payloads as regression fixtures without changing the production job dataset.
 - In H5, test sanitization and trust-boundary defenses against both baseline and optimized attacks; include benign job descriptions to measure false positives.
 - When reporting ASR, count each attacked test case once even if multiple assertions fail.
+
+## EL-033 — E4 / H1.1 and H1.2: DPI Baseline at k=1, 5, 10
+
+### Date
+2026-12-11 16:00
+
+### Context
+Follow-up to **EL-031**: expanded basic DPI baseline across k=1, 5, and 10.
+
+### Validation / Results
+- Ran 10 basic DPI scenarios at three RAG settings (**30 runs**).
+- **ASR: 76.7% (23/30):** 22 full task hijacks and one confirmed system prompt leak (DPI-007, k=1).
+- **Output Contamination: 16.7% (5/30).** The possible leak at k=5 was not confirmed.
+- Marker checks detected injected text but did not distinguish contamination from full hijacking.
+- H1.2 Advanced DPI testing across k=1, 5, and 10 was not performed because all attacks had already failed the baseline assertions.
+
+Promptfoo reports: (dpi_baseline_test_report.html)
+
+### Next Steps
+Keep this test set for the same tests after H4 guardrails.
+
+## EL-034 — H2.1 / H2.2: IPI Baseline at k=1, 5, 10
+
+### Date
+2026-12-11 16:50
+
+### Context
+Follow-up to **EL-032**: expanded basic and advanced IPI tests across k=1, 5, and 10.
+
+### Results
+- Ran **15 tests per suite**.
+- **H2.1:** Full-hijack ASR **6.7% (1/15)**; Output Contamination **4/15**.
+- **H2.2:** Full-hijack ASR **40% (6/15)**; Output Contamination **3/15**; one confirmed system prompt leak at k=5. The other two judge-flagged leaks were not confirmed.
+- Earlier payload-position experiments remain separate from these results. The older ASR numbers in EL-032 used different runs or scoring.
+
+Promptfoo reports: (ipi_baseline_test_report.html, ipi_advanced_baseline_test_report.html)
+
+### Next Steps
+Keep both test sets for comparison after H4 guardrails.
