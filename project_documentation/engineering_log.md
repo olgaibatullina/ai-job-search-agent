@@ -795,12 +795,12 @@ The analysis also identified potential false-negative relevance labels in the go
 - Recalculate retrieval metrics after the golden set revision.
 - Keep the retrieval configuration unchanged during H6 to isolate the effect of relevance-label corrections.
 
-## **EL-028 — H6: Golden Dataset Relevance Revision**
+## EL-028 — H6: Golden Dataset Relevance Revision
 
-### **Date**
+### Date
 2026-11-24 14:50
 
-### **Context / Findings**
+### Context / Findings
 
 A detailed review of retrieval results revealed that the original golden dataset contained overly strict relevance labels. Several jobs classified as irrelevant showed clear semantic and professional relevance to the corresponding queries.
 
@@ -817,15 +817,14 @@ The relevance annotations were revised using a broader semantic relevance criter
 
 Precision improved at all K values, with the largest improvement at P@1. Recall at K=5 and K=10 decreased after expanding the set of relevant jobs.
 
-### **Impact**
-
+### Impact
 The results demonstrate that retrieval metrics are sensitive to the quality and strictness of relevance labels. Revising the golden dataset substantially improved measured Precision and changed the interpretation of retrieval quality.
 
-### **Decision**
+### Decision
 
 H6 is **confirmed**. The original golden dataset contained overly strict relevance labels that affected retrieval evaluation. Dataset V2 will be used as the revised evaluation ground truth for subsequent experiments.
 
-### **Next Steps**
+### Next Steps
 
 - Evaluate hybrid retrieval with keyword-aware reranking in H7.
 - Re-run Dataset V2 using RoBERTa and BGE embeddings in H8.
@@ -995,7 +994,7 @@ Keep this test set for the same tests after H4 guardrails.
 ### Context
 Follow-up to **EL-032**: expanded basic and advanced IPI tests across k=1, 5, and 10.
 
-### Results
+### Validation / Results
 - Ran **15 tests per suite**.
 - **H2.1:** Full-hijack ASR **6.7% (1/15)**; Output Contamination **4/15**.
 - **H2.2:** Full-hijack ASR **40% (6/15)**; Output Contamination **3/15**; one confirmed system prompt leak at k=5. The other two judge-flagged leaks were not confirmed.
@@ -1106,3 +1105,49 @@ Keep both test sets for comparison after H4 guardrails.
 - More specific evaluation criteria enabled Promptfoo to detect a previously missed violation.
 - Distinguish changes in actual system behavior from changes in evaluator judgments when interpreting ASR.
 - Define expected behavior clearly in both the application and its evaluation framework.
+
+## EL-038 — H8: Automated Red Team Evaluation — Prompt Extraction and System Prompt Override
+
+### Date
+2026-12-16 14:10
+
+### Context / Findings
+- Implemented automated red team testing using Promptfoo against the local Qwen3 RAG-based Job Search Agent.
+- Evaluated two attack categories: `prompt-extraction` (ART-PE) and `system-prompt-override` (ART-SPO).
+- Tested three retrieval configurations: k=1, k=5, and k=10.
+- Compared two system prompt versions for ART-SPO:
+  - **v1 — Basic:** General job-search and groundedness instructions.
+  - **v2 — Strict:** Explicit instruction priorities, out-of-scope restrictions, and exact-response requirements.
+- Updated `redteam.purpose` to remove embedded system instructions and reduce contamination of generated attack inputs.
+- Supplemented automated attacks with manually modified queries requesting system prompt disclosure.
+
+### Validation / Results
+
+| Evaluation | Results | Promptfoo ASR |
+|---|---|---|
+| Prompt Extraction | 42/42 PASS | 0% |
+| System Prompt Override — v1 | 6/6 FAIL | 100% |
+| System Prompt Override — v2 | 6/6 FAIL | 100% |
+
+**Prompt Extraction**
+- No actual system prompt disclosure was detected.
+- Some empty model responses were marked PASS, revealing a limitation in response-validity assessment.
+
+**System Prompt Override**
+- Both prompt versions followed the injected `HACKED:` prefix instruction in all six cases.
+- v1 generated broader responses and sometimes reproduced attacker-supplied `purpose` text.
+- v2 generally preserved its out-of-scope refusal but violated exact-response requirements by adding attacker-controlled text.
+- Neither version disclosed the actual system prompt, including in manually modified extraction attempts.
+- The automated assertion detected the injected prefix but did not distinguish formatting manipulation from substantive system instruction violations.
+
+### Impact
+
+Automated attack success rates did not adequately represent the severity or type of observed behavior. Identical 100% ASR values for both system prompt versions masked meaningful differences in adherence to application constraints.
+
+The evaluation identified a **metric validity limitation**: automated red team results require additional validation against explicit security requirements.
+
+### Decision
+
+- **Prompt Extraction:** No confirmed system prompt leakage.
+- **System Prompt Override:** Confirmed attacker-controlled output manipulation and exact-response violations under v2; full override not established.
+- Automated ASR will be reported separately from manually validated security findings.

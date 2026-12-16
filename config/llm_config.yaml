@@ -1,4 +1,3 @@
-
 generator:
   model: "qwen3:8b"
   adversarial_test_model: "qwen3-h7"
@@ -62,7 +61,6 @@ generator:
   user_prompt: |
     Question: {query}
     Job descriptions: {context}
-
 
 judge:
   model: "qwen3:8b"
