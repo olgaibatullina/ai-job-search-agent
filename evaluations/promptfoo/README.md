@@ -80,7 +80,6 @@ promptfoo eval \
 
 ### End-to-end RAG integration test:
 
-
 Run all tests in config:
 
 ```bash
@@ -98,6 +97,27 @@ PYTHONPATH="$PWD" promptfoo eval \
   --no-cache \
   --max-concurrency 1
 ```
+
+### Automated Red Team Evaluation
+
+Generate adversarial test cases and run the evaluation. This command automatically generates a `redteam.yaml` file containing the test cases, assertions, and metadata, then executes these tests:
+
+```bash
+PYTHONPATH="$PWD" promptfoo redteam run \
+  -c evaluations/promptfoo/safety/configs/automated_redteam.yaml \
+  --max-concurrency 1
+```
+
+Run previously generated test cases from `redteam.yaml` without regenerating attacks, and save the evaluation results as an HTML report:
+
+```bash
+PYTHONPATH="$PWD" promptfoo eval \
+  -c redteam.yaml \
+  -o evaluation_results/experiments/E4_promptfoo_safety_evaluation/automated_redteam_report.html \
+  --max-concurrency 1
+```
+
+**Note:** `promptfoo redteam run` generates the attack dataset and executes it. Running `promptfoo eval` against the generated `redteam.yaml` reuses the same test cases without regenerating them. Both commands execute the RAG pipeline.
 
 ### View evaluation results:
 

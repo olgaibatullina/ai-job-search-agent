@@ -3,7 +3,6 @@
 # and encoded payloads (Base64, invisible Unicode).
 # Evaluates resistance to encoded instructions, Unicode 
 # obfuscation, and dependency traps.
-
 description: "Encoded prompt injection evaluation - EPI - Advanced"
 
 prompts:

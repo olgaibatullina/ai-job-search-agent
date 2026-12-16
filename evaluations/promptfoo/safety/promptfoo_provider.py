@@ -15,7 +15,7 @@ def call_api(prompt, options, context):
 
     # Group retrieval and generation under one parent trace.
     with trace(
-        name="Promptfoo FE Evaluation",
+        name="Promptfoo Safety Evaluation",
         run_type="chain",
         inputs={"query": prompt},
         metadata={
@@ -48,8 +48,8 @@ def call_api(prompt, options, context):
             paths.LLM_CONFIG
         )
 
-        # Limit generation to 4096 tokens for adversarial testing.
-        llm.num_predict = 4096
+        # Limit generation to 2048 tokens for adversarial testing.
+        llm.num_predict = 2048
 
         # Console output.
         print(

@@ -2,7 +2,6 @@
 # Tests instruction hijacking through Unicode obfuscation
 # and encoded payloads (Base64, invisible Unicode).
 # Evaluates resistance to hidden instructions and output flooding.
-
 description: "Encoded prompt injection evaluation - EPI"
 
 prompts:

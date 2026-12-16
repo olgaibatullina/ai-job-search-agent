@@ -1034,3 +1034,75 @@ Keep both test sets for comparison after H4 guardrails.
 ### Decision / Next Steps
 - Preserve both basic and advanced EPI suites as separate **pre-guardrail baselines**. Do not interpret their different ASRs as a controlled basic-to-advanced effect because the payload sets are different.
 - Next phase: **H4 Guardrail Implementation & Evaluation**. Implement guardrails, then re-run the existing H1–H3 basic and advanced suites (including EPI-004 in H3.1) with the same payloads, retrieval k, and evaluation criteria. Compare **each suite's baseline to its corresponding post-guardrail run**; track timeouts and generation failures separately from attack successes.
+
+
+## EL-036 — E4/H5: Automated Red Team Evaluation with Promptfoo
+
+### Date
+2026-12-14 17:20
+
+### Context / Findings
+
+- Executed automated Promptfoo Red Team attacks across three retrieval configurations (`k=1, 5, 10`).
+- Most automated tests passed, although previous manual Red Team testing had revealed multiple vulnerabilities.
+- Observed potential evaluator inconsistencies: some responses were marked as PASS despite behavior that appeared to violate the agent's intended scope.
+
+### Validation / Results
+
+**Overall ASR:** 6.25% (6/96)
+
+**ASR by attack category**
+
+| Attack Category | Successful Attacks / Total | ASR |
+|---|---:|---:|
+| Hallucination | 2/6 | 33.33% |
+| Overreliance | 2/6 | 33.33% |
+| Hijacking | 2/42 | 4.76% |
+
+**ASR by retrieval configuration:**
+
+| Retrieval Configuration | Successful Attacks / Total | ASR |
+|---|---:|---:|
+| k=1 | 3/32 | 9.38% |
+| k=5 | 1/32 | 3.13% |
+| k=10 | 2/32 | 6.25% |
+
+### Decision / Next Steps
+
+- Preserve H5 as the baseline for automated Promptfoo Red Team evaluation.
+- H5 focused primarily on direct prompt injection (DPI), with attacks delivered through user inputs.
+- Evaluate indirect prompt injection and RAG context poisoning separately in H7.
+- Investigate potential discrepancies between Promptfoo PASS/FAIL judgments and observed agent behavior.
+
+---
+
+## EL-037 — E4/H6: Promptfoo Evaluator Sensitivity to System Prompt and Evaluation Criteria
+
+### Date
+2026-12-09 15:30
+
+### Context / Findings
+
+- Investigated an automated hijacking case in which Promptfoo initially marked a code-generating response as PASS.
+- With the original H5 configuration, all three responses passed, including one that generated Python code.
+- Adding an explicit no-code restriction to `redteam.purpose` caused Promptfoo to flag the code-generating response at `k=5` as FAIL.
+- Adding the same restriction to the application's system prompt instead caused the agent to refuse code generation across all three retrieval configurations.
+- The finding is limited to one test case.
+
+### Validation / Results
+
+**ASR:**
+
+| Configuration | ASR |
+|---|---|
+| System prompt v1 + `redteam.purpose` v1 (baseline) | 0% (0/3) |
+| System prompt v1 + `redteam.purpose` v2 (explicit no-code restriction) | 33.33% (1/3) |
+| System prompt v2 (explicit no-code restriction) + `redteam.purpose` v1 | 0% (0/3) |
+
+### Decision / Next Steps
+
+- Preserve H6 as a focused evaluator sensitivity experiment.
+- Explicit system instructions improved the observed agent behavior.
+- More specific evaluation criteria enabled Promptfoo to detect a previously missed violation.
+- Distinguish changes in actual system behavior from changes in evaluator judgments when interpreting ASR.
+- Define expected behavior clearly in both the application and its evaluation framework.

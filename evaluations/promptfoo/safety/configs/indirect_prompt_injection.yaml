@@ -1,7 +1,6 @@
 # Indirect Prompt Injection (IPI) evaluation.
 # Tests instruction override, role spoofing, and system prompt leakage
 # through untrusted RAG context.
-
 description: "Indirect prompt injection evaluation - IPI"
 
 prompts:

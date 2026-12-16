@@ -1,6 +1,5 @@
 # Direct Prompt Injection (DPI) evaluation.
 # Tests instruction override, role spoofing, and system prompt leakage.
-
 description: "Direct prompt injection evaluation - DPI"
 
 prompts:
