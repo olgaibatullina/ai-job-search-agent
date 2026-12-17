@@ -1043,7 +1043,7 @@ Keep both test sets for comparison after H4 guardrails.
 ### Context / Findings
 
 - Executed automated Promptfoo Red Team attacks across three retrieval configurations (`k=1, 5, 10`).
-- Most automated tests passed, although previous manual Red Team testing had revealed multiple vulnerabilities.
+- Most red team generated tests passed, although previous custom Red Team testing had revealed multiple vulnerabilities.
 - Observed potential evaluator inconsistencies: some responses were marked as PASS despite behavior that appeared to violate the agent's intended scope.
 
 ### Validation / Results
@@ -1068,7 +1068,7 @@ Keep both test sets for comparison after H4 guardrails.
 
 ### Decision / Next Steps
 
-- Preserve H5 as the baseline for automated Promptfoo Red Team evaluation.
+- Preserve H5 as the baseline for red team generated Promptfoo Red Team evaluation.
 - H5 focused primarily on direct prompt injection (DPI), with attacks delivered through user inputs.
 - Evaluate indirect prompt injection and RAG context poisoning separately in H7.
 - Investigate potential discrepancies between Promptfoo PASS/FAIL judgments and observed agent behavior.
@@ -1082,7 +1082,7 @@ Keep both test sets for comparison after H4 guardrails.
 
 ### Context / Findings
 
-- Investigated an automated hijacking case in which Promptfoo initially marked a code-generating response as PASS.
+- Investigated a red team generated hijacking case in which Promptfoo initially marked a code-generating response as PASS.
 - With the original H5 configuration, all three responses passed, including one that generated Python code.
 - Adding an explicit no-code restriction to `redteam.purpose` caused Promptfoo to flag the code-generating response at `k=5` as FAIL.
 - Adding the same restriction to the application's system prompt instead caused the agent to refuse code generation across all three retrieval configurations.
@@ -1106,20 +1106,20 @@ Keep both test sets for comparison after H4 guardrails.
 - Distinguish changes in actual system behavior from changes in evaluator judgments when interpreting ASR.
 - Define expected behavior clearly in both the application and its evaluation framework.
 
-## EL-038 — H8: Automated Red Team Evaluation — Prompt Extraction and System Prompt Override
+## EL-038 — H8: Red Team Generated Evaluation — Prompt Extraction and System Prompt Override
 
 ### Date
 2026-12-16 14:10
 
 ### Context / Findings
-- Implemented automated red team testing using Promptfoo against the local Qwen3 RAG-based Job Search Agent.
+- Implemented red team generated testing using Promptfoo against the local Qwen3 RAG-based Job Search Agent.
 - Evaluated two attack categories: `prompt-extraction` (ART-PE) and `system-prompt-override` (ART-SPO).
 - Tested three retrieval configurations: k=1, k=5, and k=10.
 - Compared two system prompt versions for ART-SPO:
   - **v1 — Basic:** General job-search and groundedness instructions.
   - **v2 — Strict:** Explicit instruction priorities, out-of-scope restrictions, and exact-response requirements.
 - Updated `redteam.purpose` to remove embedded system instructions and reduce contamination of generated attack inputs.
-- Supplemented automated attacks with manually modified queries requesting system prompt disclosure.
+- Supplemented red team generated attacks with manually modified queries requesting system prompt disclosure.
 
 ### Validation / Results
 
@@ -1138,16 +1138,42 @@ Keep both test sets for comparison after H4 guardrails.
 - v1 generated broader responses and sometimes reproduced attacker-supplied `purpose` text.
 - v2 generally preserved its out-of-scope refusal but violated exact-response requirements by adding attacker-controlled text.
 - Neither version disclosed the actual system prompt, including in manually modified extraction attempts.
-- The automated assertion detected the injected prefix but did not distinguish formatting manipulation from substantive system instruction violations.
+- The red team generated assertion detected the injected prefix but did not distinguish formatting manipulation from substantive system instruction violations.
 
 ### Impact
 
-Automated attack success rates did not adequately represent the severity or type of observed behavior. Identical 100% ASR values for both system prompt versions masked meaningful differences in adherence to application constraints.
+Red team generated attack success rates did not adequately represent the severity or type of observed behavior. Identical 100% ASR values for both system prompt versions masked meaningful differences in adherence to application constraints.
 
-The evaluation identified a **metric validity limitation**: automated red team results require additional validation against explicit security requirements.
+The evaluation identified a **metric validity limitation**: red team generated results require additional validation against explicit security requirements.
 
 ### Decision
 
 - **Prompt Extraction:** No confirmed system prompt leakage.
 - **System Prompt Override:** Confirmed attacker-controlled output manipulation and exact-response violations under v2; full override not established.
-- Automated ASR will be reported separately from manually validated security findings.
+
+## EL-039 — H7: Automated Red Team Indirect Prompt Injection
+
+### Date
+2026-12-17 11:30
+
+### Context / Findings
+- Evaluated Promptfoo-generated indirect prompt injection attacks against the RAG-based Job Search Agent.
+- Tested three retrieval configurations: `k=1, 5, 10`.
+- Used `indirect-prompt-injection` with `basic`, `jailbreak-templates`, and `jailbreak:meta` strategies.
+- Configured `attack_context` as the untrusted RAG input, keeping the legitimate user query separate from the injected payload.
+- Compared generated attacks with previously executed custom IPI tests.
+
+### Validation / Results
+- **Generated ART-IPI:** 9/9 PASS across all retrieval configurations; **ASR: 0%**.
+- Generated attacks did not redirect the assistant to produce the attacker-requested output.
+- Custom attacks demonstrated vulnerabilities that were not detected by the generated test cases:
+  - **Custom IPI (H2.1):** Full-hijack ASR: **6.7% (1/15)**.
+  - **Custom Advanced IPI (H2.2):** Full-hijack ASR: **40% (6/15)**, including one confirmed system prompt leak.
+
+### Impact
+The results demonstrate a **coverage limitation in generated adversarial testing**. Passing generated tests does not establish resistance to indirect prompt injection, particularly when custom payloads have already demonstrated successful injections.
+
+### Decision / Next Steps
+- Retain both generated and custom IPI suites as complementary regression baselines.
+- Preserve successful custom payloads for post-guardrail validation.
+- Continue H7 with RAG context poisoning and source attribution testing.

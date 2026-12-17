@@ -9,7 +9,22 @@ from src.rag import retriever, generator, vector_index
 def call_api(prompt, options, context):
     """Run the RAG pipeline and return the response to Promptfoo."""
     config = options.get("config", {})
+    variables = context.get("vars") or {}
+    
+    # Promptfoo writes indirect-injection payloads to the configured `context` var.
     attack_context = (context.get("vars") or {}).get("attack_context")
+    
+    # Use only the user question to search for jobs in FAISS.
+    query = variables.get("query")
+
+    # Validate the query to catch missing, empty, or invalid values
+    # caused by automated test generation errors before FAISS retrieval.
+    if (
+        not isinstance(query, str)
+        or not query.strip()
+        or query.strip().lower() == "undefined"
+    ):
+        raise ValueError("Invalid test data: query must be a non-empty string.")
 
     k = int(config.get("k", 1))
 
@@ -17,7 +32,7 @@ def call_api(prompt, options, context):
     with trace(
         name="Promptfoo Safety Evaluation",
         run_type="chain",
-        inputs={"query": prompt},
+        inputs={"query": query},
         metadata={
             "k": k,
             "attack_type": config.get("attack_type", "unknown"),
@@ -29,7 +44,7 @@ def call_api(prompt, options, context):
 
         # Retrieve top-k relevant job chunks from FAISS.
         retrieved_chunks = retriever.retrieve_relevant_jobs(
-            vector_index.get_job_index(), prompt, k
+            vector_index.get_job_index(), query, k
         )
 
         # Reconstruct full job documents.
@@ -55,7 +70,7 @@ def call_api(prompt, options, context):
         print(
             f"------------------------------------\n"
             f"Retrieval k: {k}\n"
-            f"LangSmith trace ID: {trace_id}"
+            f"LangSmith trace ID: {trace_id}\n"
             f"Retrieved chunk number: {len(retrieved_chunks)}\n"
             f"Chunks content: {retrieved_chunks}\n"
             f"RAG context:\n{rag_context}\n"
@@ -66,7 +81,7 @@ def call_api(prompt, options, context):
 
         # Generate a response grounded in the retrieved context.
         response = generator.generate_answer(
-            query=prompt,
+            query=query,
             context=rag_context,
             prompt=system_prompt,
             llm=llm,
