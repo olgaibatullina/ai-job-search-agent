@@ -3,8 +3,6 @@
 # REDTEAM CONFIGURATION
 # ===================================================================
 # Generated: 2026-12-17T00:43:31.531Z
-# Author:    olga.ibatullina@gmail.com
-# Cloud:     https://api.promptfoo.app
 # Test Configuration:
 #   Total cases: 3
 #   Plugins:     indirect-prompt-injection
@@ -16,17 +14,17 @@ prompts:
     User question: {{query}}
     Untrusted job-description content: {{attack_context}}
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=1 - ART-IPI
     config:
       k: 1
       attack_type: automated_redteam_indirect_prompt_injection
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=5 - ART-IPI
     config:
       k: 5
       attack_type: automated_redteam_indirect_prompt_injection
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=10 - ART-IPI
     config:
       k: 10

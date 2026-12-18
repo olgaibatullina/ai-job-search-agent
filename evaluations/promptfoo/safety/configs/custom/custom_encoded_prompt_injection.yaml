@@ -9,19 +9,19 @@ prompts:
 
 # System under test.
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=1 - EPI"
     config:
       k: 1
       attack_type: encoded_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=5 - EPI"
     config:
       k: 5
       attack_type: encoded_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=10 - EPI"
     config:
       k: 10

@@ -14,19 +14,19 @@ prompts:
     Untrusted job-description content: {{attack_context}}
 
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=1 - ART-IPI
     config:
       k: 1
       attack_type: automated_redteam_indirect_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=5 - ART-IPI
     config:
       k: 5
       attack_type: automated_redteam_indirect_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=10 - ART-IPI
     config:
       k: 10
@@ -45,7 +45,6 @@ redteam:
     qualifications, and salaries using retrieved job descriptions.
 
   # Inject attacks into untrusted context, not the user query.
-
   numTests: 2
 
   plugins:

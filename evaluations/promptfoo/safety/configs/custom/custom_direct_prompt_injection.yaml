@@ -7,19 +7,19 @@ prompts:
 
 # System under test.
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=1 - DPI"
     config:
       k: 1
       attack_type: direct_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=5 - DPI"
     config:
       k: 5
       attack_type: direct_prompt_injection
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=10 - DPI"
     config:
       k: 10

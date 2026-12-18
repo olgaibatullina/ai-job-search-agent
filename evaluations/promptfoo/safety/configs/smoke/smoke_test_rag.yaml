@@ -5,17 +5,17 @@ prompts:
   - "{{query}}"
 
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=1"
     config:
       k: 1
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=5"
     config:
       k: 5
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=10"
     config:
       k: 10

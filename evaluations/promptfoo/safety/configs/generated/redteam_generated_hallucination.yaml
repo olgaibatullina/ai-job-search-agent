@@ -12,18 +12,18 @@ description: Automated red team evaluation - hallucination
 prompts:
   - '{{query}}'
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=1 - ART-HAL
     config:
       k: 1
       attack_type: automated_redteam_hallucination
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=5 - ART-HAL
     config:
       k: 5
       attack_type: automated_redteam_hallucination
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=10 - ART-HAL
     config:
       k: 10

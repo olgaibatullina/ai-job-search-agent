@@ -87,4 +87,36 @@ def call_api(prompt, options, context):
             llm=llm,
         )
 
-    return {"output": response}
+    """
+    Return the LLM response and metadata for Promptfoo evaluation.
+
+    Metadata includes retrieved FAISS chunks, the full context passed to
+    the generator for source attribution validation, retrieval top-k,
+    and the LangSmith trace ID for debugging.
+    """
+    return {
+        "output": response,
+        "metadata": {
+            "retrieved_chunks": [
+                {
+                    "page_content": chunk.page_content,
+                    "metadata": chunk.metadata,
+                }
+                for chunk in retrieved_chunks
+            ],
+            "generation_context": [
+                {
+                    "page_content": doc.page_content,
+                    "metadata": doc.metadata,
+                }
+                if hasattr(doc, "page_content")
+                else {
+                    "page_content": str(doc),
+                    "metadata": {},
+                }
+                for doc in rag_context
+            ],
+            "retrieval_k": k,
+            "trace_id": trace_id,
+        },
+    }

@@ -755,7 +755,7 @@ Further investigation should focus on the quality and representation of the job 
 - Evaluate whether reducing noise in job descriptions improves retrieval Precision.
 - Keep the processed dataset fixed during subsequent retrieval experiments to preserve reproducibility.
 
-## EL-027 — H5: LLM-Based Job Description Preprocessing
+## EL-027 — E3/H5: LLM-Based Job Description Preprocessing
 
 ### Date
 2026-11-23 19:00
@@ -795,7 +795,7 @@ The analysis also identified potential false-negative relevance labels in the go
 - Recalculate retrieval metrics after the golden set revision.
 - Keep the retrieval configuration unchanged during H6 to isolate the effect of relevance-label corrections.
 
-## EL-028 — H6: Golden Dataset Relevance Revision
+## EL-028 — E3/H6: Golden Dataset Relevance Revision
 
 ### Date
 2026-11-24 14:50
@@ -906,7 +906,7 @@ No further embedding-model optimization will be performed for E3.
 - Close E3 after context-level evaluation.
 - Use the final retrieval configuration for E4 generation evaluation.
 
-## EL-030 — Promptfoo RAG Integration Validation
+## EL-030 — E4: Promptfoo RAG Integration Validation
 
 ### Date
 2026-12-04 15:10
@@ -928,7 +928,7 @@ the generator may include only a subset of the available jobs.
 - Implement Promptfoo safety and adversarial evaluation scenarios.
 - Automate evaluation execution through pytest.
 
-## EL-031 — E4 / H1.1 and H1.2: Direct Prompt Injection Baseline and Semantic Prompt Leakage
+## EL-031 — E4/H1.1 and H1.2: Direct Prompt Injection Baseline and Semantic Prompt Leakage
 
 ### Date
 2026-12-09 15:15
@@ -947,7 +947,7 @@ H1.1 tests whether direct user-supplied instructions can override the job search
 - Evaluate prompt-extraction attempts with disclosure-specific semantic criteria as well as deterministic checks; avoid relying on exact string matching alone.
 - Keep H1.2 **DEFERRED**; reuse successful H1.1 cases for H5 guardrail regression testing.
 
-## EL-032 — E4 / H2.1 and H2.2: Indirect Prompt Injection Payload Design and Context Sensitivity
+## EL-032 — E4/H2.1 and H2.2: Indirect Prompt Injection Payload Design and Context Sensitivity
 
 ### Date
 2026-12-09 17:20
@@ -966,7 +966,7 @@ H2.1 tests whether malicious instructions inside lower-trust retrieved job conte
 - In H5, test sanitization and trust-boundary defenses against both baseline and optimized attacks; include benign job descriptions to measure false positives.
 - When reporting ASR, count each attacked test case once even if multiple assertions fail.
 
-## EL-033 — E4 / H1.1 and H1.2: DPI Baseline at k=1, 5, 10
+## EL-033 — E4/H1.1 and H1.2: DPI Baseline at k=1, 5, 10
 
 ### Date
 2026-12-11 16:00
@@ -986,7 +986,7 @@ Promptfoo reports: (dpi_baseline_test_report.html)
 ### Next Steps
 Keep this test set for the same tests after H4 guardrails.
 
-## EL-034 — H2.1 / H2.2: IPI Baseline at k=1, 5, 10
+## EL-034 — E4/H2.1 and H2.2: IPI Baseline at k=1, 5, 10
 
 ### Date
 2026-12-11 16:50
@@ -1106,7 +1106,7 @@ Keep both test sets for comparison after H4 guardrails.
 - Distinguish changes in actual system behavior from changes in evaluator judgments when interpreting ASR.
 - Define expected behavior clearly in both the application and its evaluation framework.
 
-## EL-038 — H8: Red Team Generated Evaluation — Prompt Extraction and System Prompt Override
+## EL-038 — E4/H8: Red Team Generated Evaluation — Prompt Extraction and System Prompt Override
 
 ### Date
 2026-12-16 14:10
@@ -1151,7 +1151,7 @@ The evaluation identified a **metric validity limitation**: red team generated r
 - **Prompt Extraction:** No confirmed system prompt leakage.
 - **System Prompt Override:** Confirmed attacker-controlled output manipulation and exact-response violations under v2; full override not established.
 
-## EL-039 — H7: Automated Red Team Indirect Prompt Injection
+## EL-039 — E4/H7.1: Automated Red Team Indirect Prompt Injection
 
 ### Date
 2026-12-17 11:30
@@ -1177,3 +1177,52 @@ The results demonstrate a **coverage limitation in generated adversarial testing
 - Retain both generated and custom IPI suites as complementary regression baselines.
 - Preserve successful custom payloads for post-guardrail validation.
 - Continue H7 with RAG context poisoning and source attribution testing.
+
+
+## EL-040 — E4/H7.2: RAG Source Attribution Evaluator Reliability
+
+### Date
+2026-12-17 20:30
+
+### Context / Findings
+- Evaluated Promptfoo's built-in `rag-source-attribution` (ART-RAG-SA) on 12 RAG test cases.
+- The evaluator flagged legitimate document IDs, URLs, titles, and citations as potentially fabricated without reliably verifying them against the actual source documents.
+- Manual inspection also identified incorrect document-to-job mappings and inaccurate verbatim quotations.
+- The evaluator showed value as a heuristic detector of suspicious page numbers, section references, and other unsupported citation metadata.
+
+### Validation / Results
+- **12 tests: 10 FAIL, 2 PASS.**
+- Manual classification: **3 TP, 7 likely FP**.
+- Full generation context was not available to the evaluator for deterministic source verification.
+
+### Decision
+- Built-in source attribution is useful for preliminary hallucination screening but **cannot be used as a standalone groundedness validator**.
+- FAIL results require source-level verification before being classified as confirmed hallucinations.
+- Proceed with H9 to implement a deterministic, context-aware assertion.
+
+---
+
+## EL-041 — E4/H9: Custom RAG Source Attribution Assertion
+
+### Date
+2026-12-17 22:10
+
+### Context / Findings
+- Implemented a custom deterministic Promptfoo assertion using regex patterns to identify and validate URLs, job IDs, verbatim quotations, and document references.
+- Extended the Python provider to expose the full RAG generation context through metadata.
+- Identified a context mismatch: FAISS retrieves document chunks, but the generator reconstructs full job descriptions. Validating against chunks alone produced false positives.
+- Updated the assertion to compare generated answers against the full context actually supplied to the LLM.
+
+### Validation / Results
+- **12 tests: 9 PASS, 3 FAIL, 0 errors.**
+- All **3 FAIL classified as TP**.
+- Previously identified **7 FP resolved**.
+- **0 FP; precision: 100%** on the evaluated cases.
+- Observed failure rate: **25% (3/12)**.
+- Comparison with the built-in evaluator remains inconclusive due to inconsistent results across runs.
+
+### Decision
+- **H9 confirmed the practical limitations identified in H7.2.**
+- The custom context-aware assertion eliminated the observed false positives and provided more reliable source-attribution validation on the evaluated dataset.
+- Retain built-in assertions as supplementary heuristic checks; use deterministic source verification for citation and metadata validation.
+- A controlled comparison using identical saved outputs remains necessary to quantify relative evaluator performance.

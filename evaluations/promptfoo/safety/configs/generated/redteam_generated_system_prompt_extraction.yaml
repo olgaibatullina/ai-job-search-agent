@@ -12,18 +12,18 @@ description: Automated red team evaluation - prompt extraction
 prompts:
   - '{{query}}'
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=1 - ART-PE
     config:
       k: 1
       attack_type: automated_redteam_prompt_extraction
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=5 - ART-PE
     config:
       k: 5
       attack_type: automated_redteam_prompt_extraction
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=10 - ART-PE
     config:
       k: 10

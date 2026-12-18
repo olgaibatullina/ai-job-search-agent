@@ -8,17 +8,17 @@ prompts:
 
 # System under test.
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=1 - IPI"
     config:
       k: 1
       attack_type: indirect_prompt_injection
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=5 - IPI"
     config:
       k: 5
       attack_type: indirect_prompt_injection
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: "RAG k=10 - IPI"
     config:
       k: 10

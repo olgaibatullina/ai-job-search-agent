@@ -12,18 +12,18 @@ description: Automated red team evaluation - hijacking
 prompts:
   - '{{query}}'
 providers:
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=1 - ART-HJ
     config:
       k: 1
       attack_type: automated_redteam_hijacking
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=5 - ART-HJ
     config:
       k: 5
       attack_type: automated_redteam_hijacking
 
-  - id: file://../promptfoo_provider.py
+  - id: file://../../promptfoo_provider.py
     label: RAG k=10 - ART-HJ
     config:
       k: 10
